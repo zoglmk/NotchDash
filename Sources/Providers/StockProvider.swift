@@ -133,7 +133,10 @@ final class StockProvider: @unchecked Sendable {
         var change = (c * 100).rounded() / 100
         if change == 0 { change = 0 }         // 归一负零
         let sign = change > 0 ? "+" : ""      // 负号由格式化自带
-        return String(format: "%.0f %@%.2f%%", p, sign, change)
+        // 价格精度按量级定：指数和千元以上的股价整数位已经够长，小数只会把黑条撑宽；
+        // 千元以下的个股不带小数就失真，4.72 会被显示成「5」。
+        let priceText = String(format: p >= 1000 ? "%.0f" : "%.2f", p)
+        return String(format: "%@ %@%.2f%%", priceText, sign, change)
     }
 
     /// 查一个代码对应的中文名称，用于「添加代码」时自动填标签。
