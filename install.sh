@@ -19,6 +19,11 @@ fi
 DEST="$DEST_DIR/$APP_NAME.app"
 PLIST="$HOME/Library/LaunchAgents/app.notchdash.NotchDash.plist"
 
+# 清掉构建产物：装到 $DEST 之后留着它，Spotlight 会搜出两个同名 App。
+# 放在 trap 里而不是脚本末尾，是因为 set -e 下中途任何一步失败都会直接退出，
+# 末尾的清理就跑不到了。只跑 build.sh 不装的话产物会保留，不影响单独构建调试。
+trap 'rm -rf "build/$APP_NAME.app"' EXIT
+
 echo "① 构建"
 ./build.sh
 
@@ -26,6 +31,12 @@ echo "② 安装到 $DEST"
 mkdir -p "$DEST_DIR"
 # 正在运行就先停掉，否则复制会失败
 pkill -f "$DEST/Contents/MacOS/$APP_NAME" 2>/dev/null || true
+# pkill 只发信号不等退出。旧进程还没死透时就 open，系统会把请求发给这个
+# 将死的进程，报 -600（找不到进程）。等它真正退出再往下走，最多等 5 秒。
+for _ in $(seq 50); do
+  pgrep -f "$DEST/Contents/MacOS/$APP_NAME" >/dev/null || break
+  sleep 0.1
+done
 rm -rf "$DEST"
 cp -R "build/$APP_NAME.app" "$DEST"
 
@@ -52,12 +63,17 @@ PLIST_EOF
   echo "   已注册，开机自动启动"
 else
   echo "③ 跳过开机自启（要的话加 --autostart）"
-  open "$DEST"
+  # 进程退出后，系统的应用登记可能还要一会儿才更新，open 仍可能偶发 -600，再试两次
+  launched=0
+  for _ in 1 2 3; do
+    if open "$DEST"; then launched=1; break; fi
+    sleep 1
+  done
+  if [ "$launched" != 1 ]; then
+    echo "❌ 已安装到 ${DEST}，但自动启动失败，请手动打开" >&2
+    exit 1
+  fi
 fi
-
-# 清掉构建产物：已经装到 $DEST 了，留着会让 Spotlight 搜出两个同名 App。
-# 只跑 build.sh 不装的话产物会保留，不影响单独构建调试。
-rm -rf "build/$APP_NAME.app"
 
 echo
 echo "✅ 完成。右键点击刘海下方的面板可以刷新、改配置、退出。"
