@@ -1,15 +1,31 @@
 #!/bin/bash
 # 打一个可分发的压缩包
-#   ./release.sh 0.2.5
+#   ./release.sh
+# 版本号在 build.sh 里改，这里不用传
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="${1:-0.2.5}"
+if [ $# -gt 0 ]; then
+  echo "❌ 不再接受版本号参数，请改 build.sh 里的 VERSION" >&2
+  exit 1
+fi
+
 OUT="dist"
 APP_NAME="NotchDash"
 
-echo "① 构建 v$VERSION"
+# 打包完就清掉构建产物，理由同 install.sh：留着会让 Spotlight 搜出
+# 两个同名 App，分不清哪个是装好在跑的那份。
+# 用 trap 是为了中途失败也能清掉；存绝对路径是因为下面会 cd 进 dist，
+# 要是在那里失败退出，相对路径就指错地方了。
+BUILT_APP="$PWD/build/$APP_NAME.app"
+trap 'rm -rf "$BUILT_APP"' EXIT
+
+echo "① 构建"
 ./build.sh
+# 从构建结果里读版本号：压缩包名和应用里显示的版本就不会对不上
+VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" \
+          "$BUILT_APP/Contents/Info.plist")
+echo "   版本 v$VERSION"
 
 echo "② 打包"
 rm -rf "$OUT"
@@ -21,10 +37,6 @@ ditto -c -k --sequesterRsrc --keepParent \
 cd "$OUT"
 shasum -a 256 "$APP_NAME-$VERSION.zip" > "$APP_NAME-$VERSION.zip.sha256"
 cd ..
-
-# 打包完就清掉构建产物，理由同 install.sh：留着会让 Spotlight 搜出
-# 两个同名 App，分不清哪个是装好在跑的那份
-rm -rf "build/$APP_NAME.app"
 
 SIZE=$(du -h "$OUT/$APP_NAME-$VERSION.zip" | cut -f1)
 echo
