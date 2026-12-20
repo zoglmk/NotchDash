@@ -72,13 +72,13 @@ Commands run as the current user. Do not paste configurations from untrusted sou
 
 By default Claude Code's quota is queried through the official API, which needs Keychain access and network access. To avoid both, switch to the statusline channel.
 
-Claude Code puts quota data in the statusline payload. Point `~/.claude/settings.json` at this project's forwarding script to capture it:
+Claude Code puts quota data in the statusline payload. Point `~/.claude/settings.json` at the forwarding script bundled with the app to capture it (bundled since 0.2.7; update first if you are on an older version):
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "/your/path/NotchDash/scripts/statusline.sh"
+    "command": "/Applications/NotchDash.app/Contents/Resources/statusline.sh"
   }
 }
 ```
@@ -141,14 +141,17 @@ Requires macOS 13 or later.
 ## Debugging
 
 ```bash
-NotchDash --probe           # print every data source's current state and failure reason
-NotchDash --probe-oauth     # test the API fallback only
+# print every data source's current state and failure reason
+/Applications/NotchDash.app/Contents/MacOS/NotchDash --probe
+
+# test the API fallback only
+/Applications/NotchDash.app/Contents/MacOS/NotchDash --probe-oauth
 ```
 
-The panel can render itself to an image, no screen recording permission needed:
+The panel can render itself to an image, no screen recording permission needed. Only one NotchDash can run at a time, so quit the running one first:
 
 ```bash
-NOTCHDASH_DEMO=expanded NotchDash --snapshot /tmp/a.png
+NOTCHDASH_DEMO=expanded /Applications/NotchDash.app/Contents/MacOS/NotchDash --snapshot /tmp/a.png
 ```
 
 Runtime state is written to `~/.notchdash/status.json`.

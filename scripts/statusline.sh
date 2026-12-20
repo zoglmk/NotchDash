@@ -18,6 +18,7 @@ INPUT=$(cat)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 for candidate in \
   "${NOTCHDASH_BIN:-}" \
+  "$SCRIPT_DIR/../MacOS/NotchDash" \
   "$HOME/Applications/NotchDash.app/Contents/MacOS/NotchDash" \
   "$SCRIPT_DIR/../build/NotchDash.app/Contents/MacOS/NotchDash" \
   "/Applications/NotchDash.app/Contents/MacOS/NotchDash"

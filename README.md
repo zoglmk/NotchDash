@@ -73,7 +73,13 @@ macOS 15 起，右键点击图标选「打开」的老办法已失效。
 
 ### Claude Code 显示「等待刷新状态栏」
 
-两条通道都没取到数据。运行 `NotchDash --probe-oauth` 看失败原因，通常是钥匙串授权被拒绝或登录态已过期，重新登录 Claude Code 即可。如果关掉了 `oauth_fallback`，则必须配置 statusline，见[配置与进阶](docs/configuration.md)。
+两条通道都没取到数据。在「终端」里运行下面这行看失败原因：
+
+```bash
+/Applications/NotchDash.app/Contents/MacOS/NotchDash --probe-oauth
+```
+
+通常是钥匙串授权被拒绝或登录态已过期，重新登录 Claude Code 即可。如果关掉了 `oauth_fallback`，则必须配置 statusline，见[配置与进阶](docs/configuration.md)。
 
 刚打开 Claude Code 还没发过消息时也会这样，发一条就有了。
 
@@ -94,11 +100,19 @@ macOS 15 起，右键点击图标选「打开」的老办法已失效。
 
 ## 卸载
 
+**下载 dmg 安装的**：在面板上右键，选「退出 NotchDash」，再到「应用程序」里把 NotchDash 拖进废纸篓。如果按[配置与进阶](docs/configuration.md)改过 Claude Code 的状态栏，先把 `~/.claude/settings.json` 里的 `command` 改回原来的值，否则终端里的状态栏会失效。
+
+**从源码安装的**：在项目目录里运行下面的脚本。它会停止进程、移除应用和开机自启，并还原 `~/.claude/settings.json` 中的状态栏配置。
+
 ```bash
 ./uninstall.sh
 ```
 
-停止进程、移除开机自启和应用，并还原 `~/.claude/settings.json` 中的状态栏配置。配置与缓存目录 `~/.notchdash/` 会保留。
+两种方式都会保留配置与缓存。以后不再用的话，可以一并删掉：
+
+```bash
+rm -rf ~/.notchdash
+```
 
 ## 更多
 

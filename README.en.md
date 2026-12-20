@@ -73,7 +73,13 @@ Since macOS 15, right-clicking and choosing Open no longer works.
 
 ### Claude Code shows "waiting for statusline"
 
-Neither channel returned data. Run `NotchDash --probe-oauth` to see why, usually a denied Keychain prompt or an expired session; signing into Claude Code again fixes it. If you turned off `oauth_fallback`, the statusline channel is required, see [Configuration and internals](docs/configuration.en.md).
+Neither channel returned data. Run this in Terminal to see why:
+
+```bash
+/Applications/NotchDash.app/Contents/MacOS/NotchDash --probe-oauth
+```
+
+It is usually a denied Keychain prompt or an expired session; signing into Claude Code again fixes it. If you turned off `oauth_fallback`, the statusline channel is required, see [Configuration and internals](docs/configuration.en.md).
 
 It also shows up when Claude Code has just started and has not answered anything yet. Send one message.
 
@@ -94,11 +100,19 @@ Right-click the panel, or expand it and click `⋯` in the top right, then choos
 
 ## Uninstall
 
+**Installed from the dmg**: right-click the panel and choose "退出 NotchDash" (Quit), then drag NotchDash from Applications to the Trash. If you pointed Claude Code's statusline at NotchDash as described in [Configuration and internals](docs/configuration.en.md), first change `command` in `~/.claude/settings.json` back to its original value, or the statusline in your terminal will stop working.
+
+**Installed from source**: run the script below in the project directory. It stops the process, removes the app and the login item, and restores the statusline entry in `~/.claude/settings.json`.
+
 ```bash
 ./uninstall.sh
 ```
 
-Stops the process, removes the login item and the app, and restores the statusline entry in `~/.claude/settings.json`. The config and cache directory `~/.notchdash/` is kept.
+Both keep your config and cache. To remove those too:
+
+```bash
+rm -rf ~/.notchdash
+```
 
 ## More
 

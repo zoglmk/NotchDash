@@ -2,7 +2,7 @@ import Foundation
 
 /// Claude Code 额度采集
 /// 主通道：statusline 快照文件。Claude Code 每次刷新状态栏时，会把官方 stdin 负载里的
-/// rate_limits 交给我们的脚本落盘（见 scripts/claude-usage-tee.sh）。不碰凭据、不联网。
+/// rate_limits 交给我们的脚本落盘（见 scripts/statusline.sh）。不碰凭据、不联网。
 /// 快照格式刻意与 claude-hud 的 externalUsagePath 保持一致，同一个文件两边都能读。
 final class ClaudeUsageProvider: Sendable {
     static let snapshotURL = FileManager.default.homeDirectoryForCurrentUser

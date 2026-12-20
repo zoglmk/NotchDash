@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 APP_NAME="NotchDash"
 # 版本号只在这里改。release.sh 打包时从构建出的 Info.plist 里读，不另写一份
-VERSION="0.2.6"
+VERSION="0.2.7"
 # 支持的最低系统。编译参数和 Info.plist 都用它：不传给编译器的话，它会按本机系统来，
 # 打出的程序在系统更旧的机器上打不开
 MIN_MACOS="13.0"
@@ -48,7 +48,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
-  <key>CFBundleVersion</key><string>8</string>
+  <key>CFBundleVersion</key><string>9</string>
   <key>LSMinimumSystemVersion</key><string>$MIN_MACOS</string>
   <!-- 纯后台 App：不进 Dock、不抢焦点 -->
   <key>LSUIElement</key><true/>
@@ -57,8 +57,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# 图标。必须在签名之前拷进去，否则签名不覆盖后加的文件
-cp Resources/AppIcon.icns "$APP/Contents/Resources/"
+# 图标和状态栏转发脚本。必须在签名之前拷进去，否则签名不覆盖后加的文件。
+# 脚本随应用一起发，只下载了 dmg、没有源码的人也能用本地通道
+cp Resources/AppIcon.icns scripts/statusline.sh "$APP/Contents/Resources/"
 
 # 本地临时签名，避免每次运行被 Gatekeeper 拦
 codesign --force --deep --sign - "$APP" 2>/dev/null || echo "⚠️  签名跳过（不影响本地运行）"

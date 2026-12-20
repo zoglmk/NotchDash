@@ -72,13 +72,13 @@
 
 默认情况下 Claude Code 的额度通过官方 API 查询，需要钥匙串授权并联网。如果希望完全不联网、也不读取凭据，可以改用 statusline 通道。
 
-Claude Code 会把额度数据放在状态栏（statusline）的输入里，在 `~/.claude/settings.json` 中指向本项目的转发脚本即可取到：
+Claude Code 会把额度数据放在状态栏（statusline）的输入里，在 `~/.claude/settings.json` 中指向应用自带的转发脚本即可取到（0.2.7 起自带，更早的版本请先更新）：
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "/你的路径/NotchDash/scripts/statusline.sh"
+    "command": "/Applications/NotchDash.app/Contents/Resources/statusline.sh"
   }
 }
 ```
@@ -141,14 +141,17 @@ CPU 温度是所有 CPU 核心的平均值，读自本机硬件传感器（SMC�
 ## 调试
 
 ```bash
-NotchDash --probe           # 打印所有数据源的当前状态与失败原因
-NotchDash --probe-oauth     # 仅测试 API 兜底通道
+# 打印所有数据源的当前状态与失败原因
+/Applications/NotchDash.app/Contents/MacOS/NotchDash --probe
+
+# 仅测试 API 兜底通道
+/Applications/NotchDash.app/Contents/MacOS/NotchDash --probe-oauth
 ```
 
-界面可自行渲染为图片，不需要屏幕录制权限：
+界面可自行渲染为图片，不需要屏幕录制权限。同一时间只能运行一个 NotchDash，所以要先退出正在运行的：
 
 ```bash
-NOTCHDASH_DEMO=expanded NotchDash --snapshot /tmp/a.png
+NOTCHDASH_DEMO=expanded /Applications/NotchDash.app/Contents/MacOS/NotchDash --snapshot /tmp/a.png
 ```
 
 运行状态写入 `~/.notchdash/status.json`。
