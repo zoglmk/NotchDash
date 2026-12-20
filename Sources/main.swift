@@ -24,6 +24,11 @@ app.setActivationPolicy(.accessory)   // 纯后台 App，不进 Dock、不抢焦
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var window: NotchWindow?
     private let model = AppModel()
+    /// 最近一次用到的刘海宽度。投屏镜像时系统报告没有刘海，靠它保持和本机同样的形状
+    private var notchWidth = NotchGeometry.defaultNotchWidth
+    /// 面板当前所在的屏幕有没有刘海
+    private var hasNotch = false
+    private var presentationObserver: NSKeyValueObservation?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 只允许跑一个实例。构建目录和 /Applications 下各有一份时，
@@ -51,6 +56,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { _ = self?.rebuildWindow() }
+        }
+
+        // 有 App 隐藏菜单栏（自绘全屏的放映、播放器）时，系统的这组选项会跟着变
+        presentationObserver = NSApp.observe(\.currentSystemPresentationOptions) { [weak self] _, _ in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { self?.updateVisibility() }
+            }
         }
 
         startRefreshing()
@@ -123,7 +135,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 重新测量屏幕并重建窗口。屏幕参数变了就得重来一遍。
     @discardableResult
     private func rebuildWindow() -> Bool {
-        guard let geo = NotchGeometry() else { return false }
+        guard let geo = NotchGeometry(fallbackNotchWidth: notchWidth) else { return false }
+        notchWidth = geo.notchWidth
+        hasNotch = geo.hasNotch
+        // 换上的新视图收不到旧视图的「鼠标移出」，不主动收起的话会一直停在展开态
+        collapse()
 
         // 窗口固定为展开态所需的最大尺寸；实际黑色区域由 SwiftUI 内部控制，
         // 这样展开/收起时不需要 resize 窗口，动画不会抖。
@@ -149,10 +165,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let win = NotchWindow(contentRect: frame)
             win.contentView = hosting
             win.setFrame(frame, display: true)
-            win.orderFrontRegardless()
             window = win
         }
+        updateVisibility()
         return true
+    }
+
+    /// 没有刘海的屏幕上，有 App 全屏时面板让开，退出全屏再显示。
+    ///
+    /// 有刘海时不用管：全屏内容从刘海下方开始，面板挡不到东西。没有刘海（投屏镜像、
+    /// 合盖外接）时全屏内容一直顶到屏幕上沿，面板会盖在幻灯片或视频上。
+    ///
+    /// 全屏有两种，得分开处理：系统全屏是独立的桌面空间，由窗口属性决定进不进去，
+    /// 实测它不会反映在 currentSystemPresentationOptions 里；自绘全屏只是隐藏菜单栏
+    /// 再铺满窗口，没有新空间，只能靠这组选项发现。
+    private func updateVisibility() {
+        guard let window else { return }
+        window.showsOverFullScreen = hasNotch
+        let isMenuBarHidden = !NSApp.currentSystemPresentationOptions
+            .isDisjoint(with: [.hideMenuBar, .autoHideMenuBar])
+        if isMenuBarHidden && !hasNotch {
+            collapse()
+            window.orderOut(nil)
+        } else if !window.isVisible {
+            window.orderFrontRegardless()
+        }
+    }
+
+    /// 收起面板。截图自检时状态是锁死的，不动它
+    private func collapse() {
+        guard !model.stateLocked else { return }
+        model.isExpanded = false
     }
 
     /// 在鼠标当前位置弹菜单。

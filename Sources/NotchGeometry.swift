@@ -16,11 +16,17 @@ struct NotchGeometry {
         NSScreen.screens.first { $0.safeAreaInsets.top > 0 } ?? NSScreen.main
     }
 
-    init?(screen: NSScreen? = NotchGeometry.preferredScreen()) {
+    /// 没量到过真刘海时（例如合盖状态下启动）用的刘海宽度
+    static let defaultNotchWidth: CGFloat = 200
+
+    /// fallbackNotchWidth：屏幕没有刘海时拿来画伪刘海的宽度。传入之前在本机刘海上
+    /// 量到的值，投屏时面板就和本机上一个样。
+    init?(screen: NSScreen? = NotchGeometry.preferredScreen(),
+          fallbackNotchWidth: CGFloat = NotchGeometry.defaultNotchWidth) {
         guard let screen else { return nil }
         self.screen = screen
 
-        let top = screen.safeAreaInsets.top
+        let top = Simulate.on("no-notch") ? 0 : screen.safeAreaInsets.top
         if top > 0,
            let left = screen.auxiliaryTopLeftArea,
            let right = screen.auxiliaryTopRightArea {
@@ -30,8 +36,11 @@ struct NotchGeometry {
             self.hasNotch = true
         } else {
             // 无刘海的外接屏/旧机型：退化成菜单栏高度的伪刘海，功能照常可用
-            self.notchWidth = 200
-            self.notchHeight = max(screen.frame.height - screen.visibleFrame.height, 24)
+            self.notchWidth = fallbackNotchWidth
+            // 只量顶部被菜单栏占掉的那一段。不能用两者的高度相减：visibleFrame 还扣掉了
+            // 底部的 Dock，那样算出来是菜单栏加 Dock，投屏时面板会变成一大块黑的。
+            // 菜单栏自动隐藏时差值为 0，用下限兜底。
+            self.notchHeight = max(screen.frame.maxY - screen.visibleFrame.maxY, 24)
             self.hasNotch = false
         }
     }

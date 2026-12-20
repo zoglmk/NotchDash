@@ -12,6 +12,7 @@ import Foundation
 ///                                      （例如装了 Claude Code 却既没配 statusline
 ///                                      也没登录）。这种状态下额度页是空的，
 ///                                      用来验证轮播会不会跳过空页
+///     NOTCHDASH_SIMULATE=no-notch      假装屏幕没有刘海（投屏镜像、合盖外接时的情形）
 ///
 /// 多个用逗号分隔。不设这个变量时一切照旧，所以不影响正常运行。
 enum Simulate {

@@ -22,12 +22,22 @@ final class NotchWindow: NSPanel {
         // 层级要高于菜单栏（菜单栏是 24），否则会被菜单栏盖住
         level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.screenSaverWindow)))
 
-        // 所有桌面空间都显示、不参与 Mission Control 排布、全屏应用之上也在
-        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        applyCollectionBehavior()
 
         isMovable = false
         isReleasedWhenClosed = false
         animationBehavior = .none
+    }
+
+    /// 其他 App 进入系统全屏时，面板是否仍然显示在上面
+    var showsOverFullScreen = true {
+        didSet { applyCollectionBehavior() }
+    }
+
+    /// 所有桌面空间都显示、不参与 Mission Control 排布；全屏空间里是否显示由上面的开关决定
+    private func applyCollectionBehavior() {
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle,
+                              showsOverFullScreen ? .fullScreenAuxiliary : .fullScreenNone]
     }
 
     // 无边框窗口默认不能成为 key window，这里放开，否则内部控件无法交互

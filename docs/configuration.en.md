@@ -128,6 +128,7 @@ Notch size, menu bar height and panel width are all measured at runtime. No mach
 - Resolution and scaling changes, external display hotplug and lid open/close all trigger a re-measure
 - With an external display connected, the panel stays on the screen that has the notch
 - Machines without a notch work too; the panel sits centered at the top of the screen
+- When mirroring or with the lid closed, the panel keeps the same shape as on the built-in notch. It steps aside while an app is full screen (slideshows, video) and comes back afterwards
 
 Requires macOS 13 or later.
 
@@ -152,6 +153,7 @@ A few switches exist to reproduce specific environments. Normal use needs none o
 NOTCHDASH_SIMULATE=no-quota      # pretend Claude Code and Codex are not installed
 NOTCHDASH_SIMULATE=codex-logout  # pretend Codex is logged out
 NOTCHDASH_SIMULATE=empty-quota   # pretend both are installed but no quota data arrives
+NOTCHDASH_SIMULATE=no-notch      # pretend the screen has no notch (mirroring, or lid closed with an external display)
 NOTCHDASH_FAKE="35,25"           # pin both remaining percentages, for checking color thresholds
 ```
 

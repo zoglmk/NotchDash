@@ -128,6 +128,7 @@ API 兜底使用本机已有的登录态（Claude 读取钥匙串条目 `Claude 
 - 分辨率与缩放变更、外接显示器插拔、开合盖时会重新测量
 - 连接外接显示器时，面板始终显示在带刘海的屏幕上
 - 无刘海的机型可以使用，面板显示在屏幕顶部居中位置
+- 投屏镜像或合盖外接时，面板保持和本机刘海一样的形状；有 App 全屏（放映幻灯片、看视频）时自动让开，退出全屏后恢复
 
 要求 macOS 13 或更高版本。
 
@@ -152,6 +153,7 @@ NOTCHDASH_DEMO=expanded NotchDash --snapshot /tmp/a.png
 NOTCHDASH_SIMULATE=no-quota      # 假装没装 Claude Code 和 Codex
 NOTCHDASH_SIMULATE=codex-logout  # 假装 Codex 已登出
 NOTCHDASH_SIMULATE=empty-quota   # 假装装了但取不到额度数据
+NOTCHDASH_SIMULATE=no-notch      # 假装屏幕没有刘海（投屏镜像、合盖外接时的情形）
 NOTCHDASH_FAKE="35,25"           # 把两个额度的剩余百分比写死，用来验收配色
 ```
 
