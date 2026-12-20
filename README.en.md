@@ -28,9 +28,16 @@ It works without Claude Code or Codex installed, if you only want the indices.
 
 ### From releases
 
-Download the zip from [Releases](https://github.com/zoglmk/NotchDash/releases), unpack it and drag `NotchDash.app` into Applications, then double-click.
+1. Download the dmg from [Releases](https://github.com/zoglmk/NotchDash/releases), open it and drag NotchDash into Applications
+2. Open Terminal, paste the line below and press Return. The app then opens normally
 
-The first launch reports "NotchDash is damaged and can't be opened". That is the standard wording for unsigned apps; see the FAQ below.
+```bash
+xattr -dr com.apple.quarantine /Applications/NotchDash.app
+```
+
+If you skip step 2, macOS reports "NotchDash is damaged and can't be opened". The file is not actually damaged; the [FAQ](#notchdash-is-damaged-and-cant-be-opened) explains why. Run it again each time you download a new version.
+
+Works on both Apple silicon and Intel Macs, macOS 13 or later.
 
 ### From source
 
@@ -58,13 +65,9 @@ Everything else lives in the right-click menu: indices, carousel, gain/loss colo
 
 This project is not signed or notarized (that needs a $99/year developer account), so downloaded builds are blocked by Gatekeeper. The file is not actually damaged.
 
-From the command line:
+Run the command from the [installation steps](#from-releases). It removes the quarantine mark macOS puts on downloaded files.
 
-```bash
-xattr -dr com.apple.quarantine /Applications/NotchDash.app
-```
-
-Or through System Settings: double-click the app, click Done in the dialog, open System Settings → Privacy & Security, scroll down to the Security section, click "Open Anyway" and confirm.
+If you would rather not use the command line, go through System Settings: double-click the app, click Done in the dialog, open System Settings → Privacy & Security, scroll down to the Security section, click "Open Anyway" and confirm.
 
 Since macOS 15, right-clicking and choosing Open no longer works.
 

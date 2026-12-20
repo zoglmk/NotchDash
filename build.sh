@@ -5,7 +5,12 @@ cd "$(dirname "$0")"
 
 APP_NAME="NotchDash"
 # 版本号只在这里改。release.sh 打包时从构建出的 Info.plist 里读，不另写一份
-VERSION="0.2.5"
+VERSION="0.2.6"
+# 支持的最低系统。编译参数和 Info.plist 都用它：不传给编译器的话，它会按本机系统来，
+# 打出的程序在系统更旧的机器上打不开
+MIN_MACOS="13.0"
+# 要编译的架构，默认只编译本机的。release.sh 会传 "arm64 x86_64" 打通用版
+ARCHS="${ARCHS:-$(uname -m)}"
 BUILD_DIR="build"
 APP="$BUILD_DIR/$APP_NAME.app"
 
@@ -16,10 +21,20 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 SOURCES=$(find Sources -name "*.swift" | sort | tr '\n' ' ')
 echo "编译源文件: $(echo $SOURCES | wc -w | tr -d ' ') 个"
 
-swiftc -swift-version 5 -O \
-  -framework AppKit -framework SwiftUI -framework IOKit \
-  -o "$APP/Contents/MacOS/$APP_NAME" \
-  $SOURCES
+SLICES=$(mktemp -d)
+trap 'rm -rf "$SLICES"' EXIT
+
+# 各架构同时编译，再合成一个文件
+pids=()
+for arch in $ARCHS; do
+  swiftc -swift-version 5 -O -target "$arch-apple-macos$MIN_MACOS" \
+    -framework AppKit -framework SwiftUI -framework IOKit \
+    -o "$SLICES/$arch" \
+    $SOURCES &
+  pids+=($!)
+done
+for pid in "${pids[@]}"; do wait "$pid"; done
+lipo -create "$SLICES"/* -output "$APP/Contents/MacOS/$APP_NAME"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -33,8 +48,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
-  <key>CFBundleVersion</key><string>7</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>CFBundleVersion</key><string>8</string>
+  <key>LSMinimumSystemVersion</key><string>$MIN_MACOS</string>
   <!-- 纯后台 App：不进 Dock、不抢焦点 -->
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>

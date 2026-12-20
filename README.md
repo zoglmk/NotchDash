@@ -28,9 +28,16 @@
 
 ### 下载发布版
 
-从 [Releases](https://github.com/zoglmk/NotchDash/releases) 下载 zip，解压后把 `NotchDash.app` 拖进「应用程序」，双击打开。
+1. 从 [Releases](https://github.com/zoglmk/NotchDash/releases) 下载 dmg，双击打开，把 NotchDash 拖进「应用程序」
+2. 打开「终端」，粘贴下面这行并回车，然后就能正常打开了
 
-首次打开会提示「已损坏，无法打开」，这是未签名应用的统一措辞，处理方式见下方常见问题。
+```bash
+xattr -dr com.apple.quarantine /Applications/NotchDash.app
+```
+
+跳过第 2 步的话，系统会提示「已损坏，无法打开」。文件并没有损坏，原因见[常见问题](#提示已损坏无法打开)。以后每次下载新版都要再运行一次。
+
+Apple 芯片和 Intel 的 Mac 都能用，需要 macOS 13 或更高版本。
 
 ### 从源码构建
 
@@ -58,13 +65,9 @@ cd NotchDash
 
 本项目未做 Apple 签名和公证（需要每年 99 美元的开发者账号），从网络下载的版本会被 Gatekeeper 拦截。文件本身没有损坏。
 
-命令行解除：
+运行[安装步骤](#下载发布版)里的那行命令即可，它的作用是去掉系统给下载文件加的隔离标记。
 
-```bash
-xattr -dr com.apple.quarantine /Applications/NotchDash.app
-```
-
-或者走系统设置：双击应用，在提示框中点「完成」，打开「系统设置」→「隐私与安全性」，向下滚动到「安全性」一节，点击「仍要打开」，再次确认。
+不想用命令行也可以走系统设置：双击应用，在提示框中点「完成」，打开「系统设置」→「隐私与安全性」，向下滚动到「安全性」一节，点击「仍要打开」，再次确认。
 
 macOS 15 起，右键点击图标选「打开」的老办法已失效。
 
