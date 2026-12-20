@@ -279,13 +279,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 行情子菜单：常用标的直接勾选，个股走「添加代码」
     private func buildStocksMenu() -> NSMenu {
         let menu = NSMenu()
+        // 关掉行情时，下面选标的的几项要置灰；不关掉自动判断的话系统会把它们重新点亮
+        menu.autoenablesItems = false
+        let isOn = config.stocks.enabled
         let chosen = Set(config.stocks.items.map(\.code))
+
+        let visibility = NSMenuItem(title: "显示行情", action: #selector(menuToggleStocksVisibility), keyEquivalent: "")
+        visibility.target = self
+        visibility.state = isOn ? .on : .off
+        menu.addItem(visibility)
+        menu.addItem(.separator())
 
         for preset in StockPresets.all {
             let it = NSMenuItem(title: preset.label, action: #selector(menuToggleStock(_:)), keyEquivalent: "")
             it.target = self
             it.representedObject = preset.code
             it.state = chosen.contains(preset.code) ? .on : .off
+            it.isEnabled = isOn
             menu.addItem(it)
         }
 
@@ -299,6 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 it.target = self
                 it.representedObject = e.code
                 it.state = .on
+                it.isEnabled = isOn
                 menu.addItem(it)
             }
         }
@@ -306,6 +317,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(.separator())
         let add = NSMenuItem(title: "添加代码…", action: #selector(menuAddStock), keyEquivalent: "")
         add.target = self
+        add.isEnabled = isOn
         menu.addItem(add)
 
         menu.addItem(.separator())
@@ -344,6 +356,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.redUp = red
         writeConfig(["red_up": red])
         window?.contentView?.menu = buildMenu()
+    }
+
+    /// 开关整个行情显示，已选的标的不动
+    @objc private func menuToggleStocksVisibility() {
+        config.stocks.enabled.toggle()
+        saveStocks()
     }
 
     @objc private func menuToggleStock(_ sender: NSMenuItem) {
@@ -397,6 +415,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 写回配置并立即刷新
     private func saveStocks() {
         writeConfig(["stocks": [
+            "enabled": config.stocks.enabled,
             "interval": config.stocks.interval,
             "items": config.stocks.items.map { ["label": $0.label, "code": $0.code] },
         ]])

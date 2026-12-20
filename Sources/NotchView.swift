@@ -344,6 +344,9 @@ struct NotchView: View {
             stat("内存", String(format: "%.0f%%", model.stats.memoryPercent))
             stat("↓", SystemStats.rate(model.stats.netDownBytes))
             stat("↑", SystemStats.rate(model.stats.netUpBytes))
+            if let celsius = model.stats.cpuTemperature {
+                stat("温度", String(format: "%.0f°C", celsius))
+            }
         }
     }
 

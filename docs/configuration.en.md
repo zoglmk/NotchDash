@@ -17,6 +17,7 @@ Lives at `~/.notchdash/config.json`. Changes take effect within 20 seconds.
   "red_up": true,
   "collapsed_layout": "left",
   "stocks": {
+    "enabled": true,
     "interval": 60,
     "items": [
       { "label": "S&P", "code": "gb_inx" },
@@ -36,10 +37,13 @@ Lives at `~/.notchdash/config.json`. Changes take effect within 20 seconds.
 | `carousel` / `carousel_interval` | Carousel switch and interval in seconds, minimum 2 |
 | `red_up` | `true` colors gains red (Chinese convention), `false` colors gains green. Applies to both indices and custom sources |
 | `collapsed_layout` | Collapsed layout: `left` (default) or `below` |
+| `stocks.enabled` | Whether to show quotes. `false` stops all quote requests and keeps your selection |
 
 Whichever number is shown, the color always follows the used percentage. Below 30% remaining it turns red.
 
 ## Market indices
+
+"行情" → "显示行情" in the right-click menu is the master switch. Turning it off keeps your selection, so turning it back on restores everything.
 
 Tick common indices under "Indices" in the right-click menu, or use "Add symbol" for an individual stock; its name is fetched automatically. Refresh interval ranges from 10 seconds to 5 minutes. Presets cover the SSE Composite, SZSE Component, ChiNext, CSI 300, Hang Seng, Dow Jones, Nasdaq and S&P 500.
 
@@ -108,6 +112,8 @@ The API fallback uses the session you already have (Claude reads the `Claude Cod
 The fallback relies on undocumented endpoints and may break when they change, which is why it is only a backup. Turn it off with `oauth_fallback`.
 
 After switching accounts, the statusline channel reflects the new one immediately; the API fallback lags by at most one rate-limit window. Codex session logs record no account information, so the app keys off `account_id` in `~/.codex/auth.json`: when it changes, only logs written after the switch are used and the API is re-queried right away. Logging out deletes `auth.json`, and the panel then shows "未登录 Codex" instead of carrying over the previous account's numbers.
+
+CPU temperature is the average across all CPU cores, read from the machine's own hardware sensors (SMC). It needs no permission and no network. Apple does not document these sensors; on machines where they cannot be read, the entry does not appear.
 
 If Claude Code or Codex is not installed, that entry simply does not appear. With neither installed, the collapsed panel shows CPU and memory instead.
 

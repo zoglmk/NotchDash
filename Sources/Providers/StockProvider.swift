@@ -41,14 +41,17 @@ enum StockPresets {
 
 /// 股票/指数配置
 struct StockConfig: Decodable {
+    /// 是否显示行情。关掉后不再请求接口，已选的标的保留，重新打开就恢复
+    var enabled: Bool = true
     /// 多少秒刷新一次，最小 10 秒
     var interval: Double = 60
     var items: [StockItem] = []
 
-    enum CodingKeys: String, CodingKey { case interval, items }
+    enum CodingKeys: String, CodingKey { case enabled, interval, items }
     init() {}
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         interval = try c.decodeIfPresent(Double.self, forKey: .interval) ?? 60
         items = try c.decodeIfPresent([StockItem].self, forKey: .items) ?? []
     }
@@ -65,7 +68,7 @@ final class StockProvider: @unchecked Sendable {
     private var lastCodes = ""
 
     func fetch(_ cfg: StockConfig) -> [String: String] {
-        guard !cfg.items.isEmpty else { return [:] }
+        guard cfg.enabled, !cfg.items.isEmpty else { return [:] }
         let codes = cfg.items.map(\.code).joined(separator: ",")
 
         // 标的列表变了就立刻重取，不等冷却——否则在菜单里加一只股票，

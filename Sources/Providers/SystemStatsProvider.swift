@@ -1,14 +1,15 @@
 import Foundation
 import IOKit.ps
 
-/// 本机系统状态采集：CPU / 内存 / 电池 / 网速
-/// 全部走 macOS 公开 API，不需要任何权限
+/// 本机系统状态采集：CPU / 内存 / 电池 / 网速 / 温度
+/// 都不需要任何权限。除温度外全部走 macOS 公开 API，温度见 TemperatureSensor
 /// 注意：内部保存了上一次的 CPU ticks 和网卡字节数用于求差，**不是**线程安全的。
 /// 调用方必须始终在同一条串行队列上调用 sample()，见 AppDelegate.collectQueue。
 final class SystemStatsProvider: @unchecked Sendable {
     // CPU 和网速都要靠两次采样做差分，这里存上一次的值
     private var lastCPUTicks: (user: UInt64, sys: UInt64, idle: UInt64, nice: UInt64)?
     private var lastNet: (down: UInt64, up: UInt64, time: Date)?
+    private let temperatureSensor = TemperatureSensor()
 
     func sample() -> SystemStats {
         var s = SystemStats()
@@ -24,6 +25,7 @@ final class SystemStatsProvider: @unchecked Sendable {
         let net = network()
         s.netDownBytes = net.down
         s.netUpBytes = net.up
+        s.cpuTemperature = temperatureSensor?.cpuAverage()
         return s
     }
 

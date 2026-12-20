@@ -120,6 +120,8 @@ struct SystemStats: Equatable {
     var batteryTimeLeft: String?
     var netDownBytes: Double = 0
     var netUpBytes: Double = 0
+    /// CPU 核心平均摄氏度，读不到的机型为 nil
+    var cpuTemperature: Double?
 
     /// 把字节速率格式化成 "1.2M" 这种紧凑写法
     static func rate(_ bytesPerSec: Double) -> String {

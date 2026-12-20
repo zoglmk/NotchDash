@@ -17,8 +17,8 @@ Hover to expand the full panel:
 ## Features
 
 - **Quota**: remaining or used percentage for Claude Code and Codex, reset countdown, colored by state. When quota runs out it switches to showing when it comes back
-- **System stats**: CPU, memory, live network speed
-- **Market indices**: Chinese A-shares, Hong Kong and US markets, colored by gain or loss, with either color convention
+- **System stats**: CPU, memory, live network speed, CPU temperature
+- **Market indices**: Chinese A-shares, Hong Kong and US markets, colored by gain or loss, with either color convention. Can be turned off entirely
 - **Carousel**: the collapsed panel can alternate between quota and indices without changing width
 - **Custom sources**: display the output of any shell command
 

@@ -47,6 +47,8 @@ enum Probe {
         }
         print("  网速     ↓ \(SystemStats.rate(s.netDownBytes))/s   ↑ \(SystemStats.rate(s.netUpBytes))/s")
 
+        print("  温度     " + (s.cpuTemperature.map { String(format: "%.1f°C（CPU 核心平均）", $0) } ?? "读不到（面板上不显示）"))
+
         let cfg = Config.load()
         print("\n【配置】 \(FileManager.default.fileExists(atPath: Config.url.path) ? Config.url.path : "使用默认值（无配置文件）")")
         print("  OAuth 兜底: \(cfg.oauthFallback ? "开启" : "关闭")   自定义数据源: \(cfg.customSources.count) 个")
@@ -96,7 +98,9 @@ enum Probe {
             }
             print("    更新于: \(q.staleText ?? "未知")\(q.isStale ? "  ⚠️ 已过期" : "")")
         }
-        if !cfg.stocks.items.isEmpty {
+        if !cfg.stocks.enabled {
+            print("\n【行情】已关闭显示（已选 \(cfg.stocks.items.count) 个）")
+        } else if !cfg.stocks.items.isEmpty {
             print("\n【行情】每 \(Int(max(cfg.stocks.interval, 10))) 秒刷新")
             let quotes = StockProvider().fetch(cfg.stocks)
             for item in cfg.stocks.items {
